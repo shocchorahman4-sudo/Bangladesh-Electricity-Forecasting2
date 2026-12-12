@@ -1,0 +1,5 @@
+Model,CV MAE,Validation MAE,Best Parameters
+Ridge,32.23536630754615,19.67260406809313,{'model__alpha': 100}
+Gradient Boosting,33.135351944693895,20.129774552136894,"{'model__learning_rate': 0.05, 'model__max_depth': 3, 'model__n_estimators': 100}"
+Random Forest,33.83912152184537,20.810878523942154,"{'model__max_depth': 5, 'model__n_estimators': 200}"
+XGBoost,32.39821446265484,25.36219534244985,"{'model__learning_rate': 0.05, 'model__max_depth': 5, 'model__n_estimators': 100}"
