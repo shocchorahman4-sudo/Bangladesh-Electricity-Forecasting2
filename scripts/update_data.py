@@ -8,6 +8,8 @@ import pandas as pd
 from pathlib import Path
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 
 BASE_URL = (
@@ -34,12 +36,28 @@ REGIONS = [
 NUMBER = r"([\d,]+(?:\.\d+)?)"
 
 session = requests.Session()
-session.verify = False
+session.verify = True
+
+retry_strategy = Retry(
+    total=3,
+    connect=3,
+    read=3,
+    backoff_factor=2,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["GET"]
+)
+
+adapter = HTTPAdapter(
+    max_retries=retry_strategy
+)
+
+session.mount("https://", adapter)
+session.mount("http://", adapter)
 
 session.headers.update({
-    "User-Agent": "ElectricityForecasting/1.0"
+    "User-Agent": "Mozilla/5.0",
+    "Accept": "*/*"
 })
-
 
 # -----------------------------------
 # 1. Find Summary PDF links
@@ -54,7 +72,7 @@ def get_summary_links():
         response = session.get(
             BASE_URL,
             params={"page": page},
-            timeout=60
+          timeout=(10, 30)
         )
 
         response.raise_for_status()
@@ -222,7 +240,7 @@ def read_pdf(url):
 
     response = session.get(
         url,
-        timeout=60
+        timeout=(10, 30)
     )
 
     response.raise_for_status()
