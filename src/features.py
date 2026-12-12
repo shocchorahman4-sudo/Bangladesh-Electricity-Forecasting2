@@ -111,6 +111,11 @@ def build_forecast_features(
             "data are required."
         )
 
+    # Fill only short temperature gaps using earlier observations.
+    # Keep demand, generation and load records strict; never invent outages.
+    history = history.copy()
+    history[TEMPERATURE] = history[TEMPERATURE].replace(0, np.nan).ffill(limit=2)
+
     recent = history.loc[expected_dates]
 
     required_recent = [
