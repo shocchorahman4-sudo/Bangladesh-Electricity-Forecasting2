@@ -34,6 +34,7 @@ REGIONS = [
 NUMBER = r"([\d,]+(?:\.\d+)?)"
 
 session = requests.Session()
+session.verify = "/etc/ssl/certs/ca-certificates.crt"
 
 session.headers.update({
     "User-Agent": "ElectricityForecasting/1.0"
